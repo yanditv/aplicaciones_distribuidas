@@ -1,0 +1,40 @@
+# Producción: solo Caddy publica puertos. Uso:
+#   DOMAIN=clinica.ejemplo.com docker compose -f docker-compose.prod.yml up -d --build
+services:
+  caddy:
+    build: ./frontend
+    environment:
+      DOMAIN: ${DOMAIN:?Define DOMAIN con el dominio público}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    env_file: ./backend/.env.production
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:18
+    env_file: ./.env.db
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:
+  postgres_data:

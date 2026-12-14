@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: app_distribuidas
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5439:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - app-distribuidas
+volumes:
+  postgres_data:
+networks:
+  app-distribuidas:
+    driver: bridge

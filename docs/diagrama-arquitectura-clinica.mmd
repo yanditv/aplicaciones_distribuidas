@@ -1,0 +1,42 @@
+flowchart LR
+    subgraph Clientes
+        WEB[Portal web / aplicación clínica]
+    end
+
+    WEB --> GW[API Gateway<br/>REST /api/v1<br/>JWT · límites · correlation ID]
+
+    GW --> ID[Identidad y acceso]
+    GW --> PAC[Pacientes]
+    GW --> AGE[Agenda y citas]
+    GW --> CLI[Atención clínica]
+    GW --> SUC[Sucursales y recursos]
+    GW --> FAC[Facturación y pagos]
+
+    ID --- IDDB[(BD identidad)]
+    PAC --- PACDB[(BD pacientes)]
+    AGE --- AGEDB[(BD agenda)]
+    CLI --- CLIDB[(BD clínica)]
+    SUC --- SUCDB[(BD sucursales)]
+    FAC --- FACDB[(BD facturación)]
+
+    ID -->|roles y permisos| GW
+    GW -->|autorización por rol y sucursal| PAC
+    GW -->|autorización clínica reforzada| CLI
+
+    PAC -->|PacienteCreado / PacienteActualizado| BUS[(Broker de eventos)]
+    AGE -->|CitaReservada / CitaCancelada| BUS
+    CLI -->|AtencionFinalizada| BUS
+    FAC -->|FacturaEmitida / PagoConfirmado| BUS
+    BUS --> NOT[Notificaciones]
+    NOT --- NOTDB[(BD notificaciones)]
+    BUS --> REP[Proyecciones de lectura / reportes]
+    REP --- REPDB[(BD de reportes)]
+
+    GW -. métricas, logs y trazas .-> OBS[Observabilidad<br/>OpenTelemetry · métricas · logs]
+    ID -. métricas, logs y trazas .-> OBS
+    PAC -. métricas, logs y trazas .-> OBS
+    AGE -. métricas, logs y trazas .-> OBS
+    CLI -. métricas, logs y trazas .-> OBS
+    SUC -. métricas, logs y trazas .-> OBS
+    FAC -. métricas, logs y trazas .-> OBS
+    NOT -. métricas, logs y trazas .-> OBS

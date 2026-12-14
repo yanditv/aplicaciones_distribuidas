@@ -1,0 +1,67 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum RolUsuario {
+    ADMINISTRADOR
+    RECEPCIONISTA
+    ESPECIALISTA
+}
+
+model Usuario {
+    id          Int         @id @default(autoincrement())
+    nombre      String
+    email       String      @unique
+    password    String
+    activo      Boolean     @default(true)
+    createdAt   DateTime    @default(now())
+    updatedAt   DateTime    @updatedAt
+    refreshSessions RefreshSession[]
+    sucursales      UsuarioSucursal[]
+
+    @@map("usuarios")
+}
+
+model Sucursal {
+    id        Int               @id @default(autoincrement())
+    codigo    String            @unique
+    nombre    String
+    activa    Boolean           @default(true)
+    createdAt DateTime          @default(now())
+    updatedAt DateTime          @updatedAt
+    usuarios  UsuarioSucursal[]
+
+    @@map("sucursales")
+}
+
+model UsuarioSucursal {
+    usuarioId Int
+    sucursalId Int
+    rol       RolUsuario
+    activo    Boolean   @default(true)
+    createdAt DateTime  @default(now())
+    usuario   Usuario   @relation(fields: [usuarioId], references: [id], onDelete: Cascade)
+    sucursal  Sucursal  @relation(fields: [sucursalId], references: [id], onDelete: Cascade)
+
+    @@id([usuarioId, sucursalId])
+    @@index([sucursalId, activo])
+    @@map("usuarios_sucursales")
+}
+
+model RefreshSession {
+    id        String    @id @db.Uuid
+    userId    Int
+    user      Usuario   @relation(fields: [userId], references: [id], onDelete: Cascade)
+    expiresAt DateTime
+    revokedAt DateTime?
+    createdAt DateTime  @default(now())
+
+    @@index([userId])
+    @@index([expiresAt])
+    @@map("refresh_sessions")
+}
