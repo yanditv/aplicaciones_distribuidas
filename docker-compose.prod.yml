@@ -4,6 +4,8 @@
 services:
   web:
     build: ./frontend
+    ports:
+      - "${WEB_PORT:-8088}:80"  # acceso HTTP directo; cambiar con WEB_PORT
     depends_on:
       - api
     networks:
