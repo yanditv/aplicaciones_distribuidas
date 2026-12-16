@@ -1,18 +1,15 @@
-# Producción: solo Caddy publica puertos. Uso:
-#   DOMAIN=clinica.ejemplo.com docker compose -f docker-compose.prod.yml up -d --build
+# Producción detrás del Caddy global del servidor (~/proxy), que enruta el dominio a distribuidas-web:80.
+# Requiere la red externa: docker network create proxy
+#   docker compose -f docker-compose.prod.yml up -d --build
 services:
-  caddy:
+  web:
     build: ./frontend
-    environment:
-      DOMAIN: ${DOMAIN:?Define DOMAIN con el dominio público}
-    ports:
-      - "80:80"
-      - "443:443"
-    volumes:
-      - caddy_data:/data
-      - caddy_config:/config
     depends_on:
       - api
+    networks:
+      default:
+      proxy:
+        aliases: [distribuidas-web]  # nombre único en la red compartida
     restart: unless-stopped
 
   api:
@@ -35,6 +32,8 @@ services:
     restart: unless-stopped
 
 volumes:
-  caddy_data:
-  caddy_config:
   postgres_data:
+
+networks:
+  proxy:
+    external: true
